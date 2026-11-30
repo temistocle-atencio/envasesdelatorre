@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { Clock, HeartHandshake, MapPin, MessageCircle, PackageCheck, Sparkles, Store } from "lucide-react";
+import { Clock, HeartHandshake, MapPin, PackageCheck, Sparkles, Store } from "lucide-react";
 import { ASSET, address, brand, mapsEmbed, mapsHref, schedule, steps, whatsappHref } from "./data";
+import { WhatsAppIcon } from "./whatsapp-icon";
 
-const stepIcons = [PackageCheck, MessageCircle, Store];
+const stepIcons = [PackageCheck, WhatsAppIcon, Store];
 
 export function HowToBuy() {
   return (
@@ -19,7 +20,7 @@ export function HowToBuy() {
               <li key={s.title} className="relative rounded-[22px] bg-white p-7 shadow-[0_6px_20px_rgba(31,99,99,0.07)]">
                 <span className="absolute top-6 right-6 text-[44px] leading-none font-extrabold text-mint">{i + 1}</span>
                 <span className="flex size-14 items-center justify-center rounded-full bg-teal text-white">
-                  <Icon className="size-7" aria-hidden="true" strokeWidth={1.7} />
+                  <Icon className="size-7" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 text-[19px] font-bold text-ink">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-body">{s.text}</p>
@@ -34,7 +35,7 @@ export function HowToBuy() {
             rel="noopener"
             className="inline-flex items-center gap-2 rounded-full bg-plum px-7 py-4 text-[16px] font-semibold text-white transition-colors hover:bg-plum-dark"
           >
-            <MessageCircle className="size-5" aria-hidden="true" />
+            <WhatsAppIcon className="size-5" />
             Escríbenos ahora
           </a>
         </div>
@@ -129,7 +130,7 @@ export function Visit() {
             rel="noopener"
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-teal transition-colors hover:bg-mint"
           >
-            <MessageCircle className="size-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="size-[18px]" />
             Escribir por WhatsApp
           </a>
         </div>

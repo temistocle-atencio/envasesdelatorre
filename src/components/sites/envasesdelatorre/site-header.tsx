@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { MessageCircle, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ASSET, brand, nav, whatsappHref } from "./data";
+import { WhatsAppIcon } from "./whatsapp-icon";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -61,7 +62,7 @@ export function SiteHeader() {
             rel="noopener"
             className="hidden items-center gap-2 rounded-full bg-plum px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-plum-dark sm:flex"
           >
-            <MessageCircle className="size-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="size-[18px]" />
             Pedir por WhatsApp
           </a>
           <button
@@ -92,7 +93,7 @@ export function SiteHeader() {
           rel="noopener"
           className="flex items-center justify-center gap-2 rounded-full bg-plum py-3 text-[15px] font-semibold text-white"
         >
-          <MessageCircle className="size-[18px]" aria-hidden="true" />
+          <WhatsAppIcon className="size-[18px]" />
           Pedir por WhatsApp
         </a>
       </div>

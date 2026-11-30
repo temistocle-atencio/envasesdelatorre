@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { Leaf, MessageCircle, Search, X } from "lucide-react";
+import { Leaf, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
 import { address, categories, formatPrice, products, whatsappHref, type CategoryId } from "./data";
+import { WhatsAppIcon } from "./whatsapp-icon";
 
 const tileColors = ["bg-plum-soft text-plum", "bg-mint text-teal", "bg-mint text-teal", "bg-plum-soft text-plum"];
 
@@ -86,7 +87,7 @@ export function Shop() {
                 rel="noopener"
                 className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-plum-dark"
               >
-                <MessageCircle className="size-[18px]" aria-hidden="true" />
+                <WhatsAppIcon className="size-[18px]" />
                 Hacer un pedido
               </a>
               <a
@@ -211,7 +212,7 @@ export function Shop() {
               rel="noopener"
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3 font-semibold text-white hover:bg-plum-dark"
             >
-              <MessageCircle className="size-[18px]" aria-hidden="true" />
+              <WhatsAppIcon className="size-[18px]" />
               Preguntar por WhatsApp
             </a>
           </div>
@@ -248,7 +249,7 @@ export function Shop() {
                       aria-label={`Pedir ${p.name} por WhatsApp`}
                       className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-teal py-[10px] text-[13px] font-semibold text-white transition-colors hover:bg-teal-dark sm:mt-4 sm:py-3 sm:text-[14px]"
                     >
-                      <MessageCircle className="size-4" aria-hidden="true" />
+                      <WhatsAppIcon className="size-4" />
                       <span className="sm:hidden">Pedir</span>
                       <span className="hidden sm:inline">Pedir por WhatsApp</span>
                     </a>

@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { ASSET, address, brand, categories, mapsHref, nav, social, whatsappHref } from "./data";
+import { WhatsAppIcon } from "./whatsapp-icon";
 
 export function SiteFooter() {
   return (
@@ -54,7 +55,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-4 text-[14px] text-white/85">
             <li>
               <a href={whatsappHref} target="_blank" rel="noopener" className="flex items-center gap-2 hover:text-white hover:underline">
-                <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                <WhatsAppIcon className="size-4 shrink-0" />
                 Escríbenos por WhatsApp
               </a>
             </li>
