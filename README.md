@@ -15,11 +15,12 @@ Página web de **Envases De La Torre**, tienda de envases para perfumería, cosm
 - Página de confirmación con número de pedido y botón para enviarlo por WhatsApp
 
 **Panel de administración (`/admin`):**
+- **Vender:** caja del local con lector de código de barras, ventas en espera, cobro con vueltas o por Nequi/Daviplata/transferencia/tarjeta, fiado y recibo para imprimir o mandar por WhatsApp
 - **Resumen:** pedidos nuevos, ventas del mes, agotados y lo más pedido; aviso con sonido cuando llega un pedido
 - **Pedidos en línea:** estados, cobro y botón para escribirle al cliente por WhatsApp
 - **Inventario:** productos (código de barras, stock, valor de compra y de venta, importar y exportar a Excel) y categorías
-- **Compras:** nueva compra (sube el stock), historial con anulación y proveedores
-- **Gastos:** gastos de contado o a crédito y categorías de gastos
+- **Compras:** nueva compra (sube el stock), órdenes de compra (se envían por WhatsApp y al recibirlas se vuelven compra), historial con anulación y proveedores
+- **Gastos:** gastos de contado o a crédito, gastos fijos del mes, categorías, gastos por categoría y presupuesto mensual
 - **Cuentas:** cuentas por cobrar, cuentas por pagar (con abonos) y flujo de efectivo
 - **Ajustes:** usuarios y configuración de la tienda
 
@@ -47,6 +48,9 @@ El esquema está en `supabase/migrations/`:
 - `0002_datos_iniciales.sql`: categorías, ajustes y productos de ejemplo
 - `0003_demo_y_datos.sql`: modo demostración y autorización de datos personales
 - `0004_inventario_compras_gastos_cuentas.sql`: compras, proveedores, gastos y movimientos de dinero
+- `0005_vender_ordenes_gastos_fijos_presupuesto.sql`: venta en el local, stock de pedidos en línea, órdenes de compra, gastos fijos y presupuesto
+
+El stock de un pedido en línea se descuenta al confirmarlo y se devuelve si se cancela. Una venta en el local lo descuenta al cobrarla.
 
 Toda plata que entra o sale queda en la tabla `movimientos`; de ahí salen los saldos de las cuentas y el flujo de efectivo.
 

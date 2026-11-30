@@ -142,3 +142,20 @@
     @apply font-sans;
   }
 }
+/* Al imprimir un recibo de venta solo sale el recibo, con ancho de tiquete. */
+@media print {
+  body:has(#recibo) * {
+    visibility: hidden;
+  }
+  body:has(#recibo) #recibo,
+  body:has(#recibo) #recibo * {
+    visibility: visible;
+  }
+  body:has(#recibo) #recibo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 80mm;
+    padding: 4mm;
+  }
+}

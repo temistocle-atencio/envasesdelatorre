@@ -23,6 +23,7 @@ type Pedido = {
   tiene_precios_pendientes: boolean;
   nota_interna: string;
   creado_en: string;
+  canal: "web" | "local";
 };
 
 type Item = { id: number; nombre: string; referencia: string; precio_unitario: number | null; cantidad: number; subtotal: number | null };
@@ -134,7 +135,7 @@ export function PedidosPanel({ esAdmin }: { esAdmin: boolean }) {
                 </span>
                 <span className="flex items-center gap-1 text-[13px] text-body">
                   {p.entrega === "domicilio" ? <Truck className="size-4" /> : <Store className="size-4" />}
-                  {p.entrega === "domicilio" ? "Domicilio" : "Recoge"}
+                  {p.canal === "local" ? "Mostrador" : p.entrega === "domicilio" ? "Domicilio" : "Recoge"}
                 </span>
                 <span className="w-[110px] text-right font-semibold">
                   {formatoPesos(p.total)}

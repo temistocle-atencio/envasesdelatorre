@@ -13,6 +13,9 @@ import { CategoriasPanel } from "./categorias";
 import { HistorialComprasPanel, NuevaCompraPanel } from "./compras";
 import { CuentasPorCobrarPanel, CuentasPorPagarPanel, FlujoPanel } from "./cuentas";
 import { CategoriasGastoPanel, GastosPanel } from "./gastos";
+import { GastosFijosPanel, GastosPorCategoriaPanel, PresupuestoPanel } from "./gastos-extra";
+import { OrdenesPanel } from "./ordenes";
+import { VenderPanel } from "./vender";
 import { ProveedoresPanel } from "./proveedores";
 import { PedidosPanel } from "./pedidos";
 import { ProductosPanel } from "./productos";
@@ -23,6 +26,11 @@ import { UsuariosPanel } from "./usuarios";
 export type Perfil = { id: string; nombre: string; correo: string; rol: "admin" | "vendedor" | null };
 
 type Seccion =
+  | "vender"
+  | "ordenes"
+  | "gastos-fijos"
+  | "gastos-categoria"
+  | "presupuesto"
   | "resumen"
   | "pedidos"
   | "productos"
@@ -44,6 +52,7 @@ type Entrada = { tipo: "titulo"; nombre: string; soloAdmin?: boolean } | { tipo:
 // Menú con la misma estructura del panel de escritorio: secciones y grupos con submenú.
 const menu: Entrada[] = [
   { tipo: "titulo", nombre: "Tienda" },
+  { tipo: "opcion", opcion: { id: "vender", nombre: "Vender" } },
   { tipo: "opcion", opcion: { id: "resumen", nombre: "Resumen" } },
   { tipo: "opcion", opcion: { id: "pedidos", nombre: "Pedidos en línea" } },
   {
@@ -59,6 +68,7 @@ const menu: Entrada[] = [
     nombre: "Compras",
     opciones: [
       { id: "nueva-compra", nombre: "Nueva compra", soloAdmin: true },
+      { id: "ordenes", nombre: "Órdenes de compra", soloAdmin: true },
       { id: "historial-compras", nombre: "Historial de compras", soloAdmin: true },
       { id: "proveedores", nombre: "Proveedores", soloAdmin: true },
     ],
@@ -68,7 +78,10 @@ const menu: Entrada[] = [
     nombre: "Gastos",
     opciones: [
       { id: "gastos", nombre: "Gastos", soloAdmin: true },
+      { id: "gastos-fijos", nombre: "Gastos fijos", soloAdmin: true },
       { id: "categorias-gasto", nombre: "Categorías de gastos", soloAdmin: true },
+      { id: "gastos-categoria", nombre: "Gastos por categoría", soloAdmin: true },
+      { id: "presupuesto", nombre: "Presupuesto", soloAdmin: true },
     ],
   },
   {
@@ -140,7 +153,8 @@ export function AdminApp() {
     const canal = supabase
       .channel("avisos-pedidos")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "pedidos" }, (cambio) => {
-        const nuevo = cambio.new as { numero: number; cliente_nombre: string };
+        const nuevo = cambio.new as { numero: number; cliente_nombre: string; canal?: string };
+        if (nuevo.canal === "local") return; // las ventas del mostrador no son pedidos por atender
         setAviso({ numero: nuevo.numero, nombre: nuevo.cliente_nombre });
         sonar(audio.current);
         if ("Notification" in window && Notification.permission === "granted") {
@@ -314,7 +328,12 @@ export function AdminApp() {
           <Tarjeta className="py-14 text-center text-body">Esta sección es solo para administradores.</Tarjeta>
         ) : (
           <>
+            {seccion === "vender" && <VenderPanel atiende={perfil.nombre || session.user.email || "Personal"} />}
             {seccion === "resumen" && <ResumenPanel irA={setSeccion} />}
+            {seccion === "ordenes" && <OrdenesPanel />}
+            {seccion === "gastos-fijos" && <GastosFijosPanel />}
+            {seccion === "gastos-categoria" && <GastosPorCategoriaPanel />}
+            {seccion === "presupuesto" && <PresupuestoPanel />}
             {seccion === "pedidos" && <PedidosPanel esAdmin={esAdmin} />}
             {seccion === "productos" && <ProductosPanel esAdmin={esAdmin} />}
             {seccion === "categorias" && <CategoriasPanel />}
