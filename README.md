@@ -8,13 +8,25 @@ Página web de **Envases De La Torre**, tienda de envases para perfumería, cosm
 
 ## Qué tiene la página
 
-- Menú con categorías de productos
-- Buscador
-- Categorías: alimentos, cosméticos, farmacéuticos, industriales, tapas, válvulas y varios
-- Productos más buscados y más vendidos
-- Carrusel de productos destacados
-- Botón de WhatsApp para hacer pedidos
-- Diseño adaptado a celular y computador
+**Tienda (clientes):**
+- Catálogo con buscador y filtros por categoría
+- Carrito con cantidades (respeta cantidad mínima y de a cuántas unidades se vende)
+- Pedido con datos del cliente y entrega en tienda o domicilio
+- Página de confirmación con número de pedido y botón para enviarlo por WhatsApp
+
+**Panel de administración (`/admin`):**
+- Entrar con correo y contraseña
+- Pedidos: lista en tiempo real, cambio de estado y botón para escribirle al cliente por WhatsApp
+- Productos: crear, editar, subir fotos, precios, existencias y agotados
+- Categorías, usuarios y ajustes (número de WhatsApp, horario, domicilios)
+
+**Roles:**
+
+| Rol | Qué puede hacer |
+|---|---|
+| Administrador | Todo |
+| Vendedor | Atender pedidos y cambiar existencias o agotados |
+| Sin rol | Nada (cuenta recién creada, esperando aprobación) |
 
 ## Tecnologías
 
@@ -22,6 +34,16 @@ Página web de **Envases De La Torre**, tienda de envases para perfumería, cosm
 - React
 - TypeScript
 - Tailwind CSS
+- Supabase (base de datos PostgreSQL, usuarios y fotos)
+
+## Base de datos
+
+El esquema está en `supabase/migrations/`:
+
+- `0001_tienda.sql`: tablas, roles, reglas de seguridad (RLS) y fotos
+- `0002_datos_iniciales.sql`: categorías, ajustes y productos de ejemplo
+
+Los precios de un pedido siempre se calculan en la base de datos (función `crear_pedido`), no en el navegador.
 
 ## Cómo ejecutarlo
 
@@ -44,7 +66,10 @@ npm run check
 
 - `src/app/page.tsx`: página de inicio
 - `src/components/sites/envasesdelatorre/`: componentes de la página
-- `src/components/sites/envasesdelatorre/data.ts`: textos, productos, precios y enlaces (aquí se cambian los productos)
+- `src/components/sites/envasesdelatorre/data.ts`: textos y enlaces fijos
+- `src/components/sites/envasesdelatorre/admin/`: panel de administración
+- `src/lib/`: conexión con Supabase, carrito y datos de la tienda
+- `src/app/pedido/`: páginas de pedido y confirmación
 - `public/sites/envasesdelatorre/`: imágenes y logo
 
 ## Publicar en GitHub Pages

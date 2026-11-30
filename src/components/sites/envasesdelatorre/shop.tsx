@@ -1,12 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { Leaf, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
-import { address, categories, formatPrice, products, whatsappHref, type CategoryId } from "./data";
+import { useAjustes, useCatalogo, enlaceWhatsApp } from "@/lib/tienda";
+import { address } from "./data";
+import { ProductCard } from "./product-card";
 import { WhatsAppIcon } from "./whatsapp-icon";
+
+const heroTiles = [
+  { id: "perfumeria", nombre: "Perfumería" },
+  { id: "cosmeticos", nombre: "Cosméticos" },
+  { id: "goteros", nombre: "Goteros" },
+  { id: "roll-on", nombre: "Roll-on" },
+];
 
 const tileColors = ["bg-plum-soft text-plum", "bg-mint text-teal", "bg-mint text-teal", "bg-plum-soft text-plum"];
 
@@ -19,21 +27,24 @@ function normalize(text: string) {
 
 export function Shop() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryId | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const { categorias: categories, productos, cargando, error } = useCatalogo();
+  const ajustes = useAjustes();
+  const whatsappHref = enlaceWhatsApp(ajustes);
 
   const visible = useMemo(() => {
     const q = normalize(query.trim());
-    return products.filter((p) => {
-      if (category && p.category !== category) return false;
+    return productos.filter((p) => {
+      if (category && p.categoria_id !== category) return false;
       if (!q) return true;
-      const label = categories.find((c) => c.id === p.category)?.label ?? "";
-      return normalize(`${p.name} ${p.detail} ${label}`).includes(q);
+      const label = categories.find((c) => c.id === p.categoria_id)?.nombre ?? "";
+      return normalize(`${p.nombre} ${p.descripcion} ${p.referencia} ${label}`).includes(q);
     });
-  }, [query, category]);
+  }, [query, category, productos, categories]);
 
   const goToCatalog = () => document.getElementById("productos")?.scrollIntoView({ behavior: "smooth" });
 
-  const pickCategory = (id: CategoryId) => {
+  const pickCategory = (id: string) => {
     setCategory((c) => (c === id ? null : id));
     goToCatalog();
   };
@@ -100,7 +111,7 @@ export function Shop() {
           </div>
 
           <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-[440px] grid-cols-2 gap-4 sm:grid">
-            {categories.slice(0, 4).map((c, i) => (
+            {heroTiles.map((c, i) => (
               <div
                 key={c.id}
                 className={cn(
@@ -109,8 +120,8 @@ export function Shop() {
                   i % 2 === 1 && "translate-y-8",
                 )}
               >
-                <CategoryIcon id={c.id} className="size-14" strokeWidth={1.4} />
-                <span className="text-[15px] font-semibold">{c.label}</span>
+                <CategoryIcon categoria={c.id} className="size-14" strokeWidth={1.4} />
+                <span className="text-[15px] font-semibold">{c.nombre}</span>
               </div>
             ))}
           </div>
@@ -142,9 +153,9 @@ export function Shop() {
                       active ? "bg-plum text-white" : "bg-plum-soft text-plum group-hover:bg-plum group-hover:text-white",
                     )}
                   >
-                    <CategoryIcon id={c.id} className="size-7" strokeWidth={1.6} />
+                    <CategoryIcon categoria={c.id} className="size-7" strokeWidth={1.6} />
                   </span>
-                  <span className="text-[15px] leading-tight font-semibold text-ink">{c.label}</span>
+                  <span className="text-[15px] leading-tight font-semibold text-ink">{c.nombre}</span>
                 </button>
               </li>
             );
@@ -197,12 +208,20 @@ export function Shop() {
                 category === c.id ? "bg-teal text-white" : "bg-mint text-teal hover:bg-teal/15",
               )}
             >
-              {c.label}
+              {c.nombre}
             </button>
           ))}
         </div>
 
-        {visible.length === 0 ? (
+        {cargando ? (
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" aria-busy="true" aria-label="Cargando productos">
+            {Array.from({ length: 8 }, (_, i) => (
+              <li key={i} className="h-[330px] animate-pulse rounded-[22px] bg-black/[0.04]" />
+            ))}
+          </ul>
+        ) : error ? (
+          <p className="mt-8 rounded-[22px] bg-plum-soft px-6 py-10 text-center font-semibold text-ink">{error}</p>
+        ) : visible.length === 0 ? (
           <div className="mt-8 rounded-[22px] bg-plum-soft px-6 py-12 text-center">
             <p className="text-[17px] font-semibold text-ink">No encontramos ese envase en el catálogo.</p>
             <p className="mt-2 text-body">Escríbenos y te decimos si lo tenemos disponible.</p>
@@ -218,45 +237,14 @@ export function Shop() {
           </div>
         ) : (
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {visible.map((p, i) => {
-              const label = categories.find((c) => c.id === p.category)?.label;
-              return (
-                <li key={p.id} className="flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_6px_20px_rgba(42,42,42,0.07)]">
-                  <div
-                    className={cn(
-                      "relative flex aspect-[4/3] items-center justify-center",
-                      i % 2 === 0 ? "bg-gradient-to-br from-plum-soft to-white text-plum" : "bg-gradient-to-br from-mint to-white text-teal",
-                    )}
-                  >
-                    {p.image ? (
-                      <Image src={p.image} alt={p.name} fill sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 280px" className="object-cover" />
-                    ) : (
-                      <CategoryIcon id={p.category} className="size-14 opacity-70 sm:size-20" strokeWidth={1.2} />
-                    )}
-                    {p.soldOut && (
-                      <span className="absolute top-3 left-3 rounded-full bg-ink px-3 py-1 text-[12px] font-semibold text-white">Agotado</span>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-3 sm:p-5">
-                    <p className="text-[12px] font-semibold tracking-wide text-teal-light uppercase">{label}</p>
-                    <h3 className="mt-1 text-[15px] leading-snug font-bold text-ink sm:text-[17px]">{p.name}</h3>
-                    <p className="mt-1 text-[13px] text-body sm:text-[14px]">{p.detail}</p>
-                    <p className="mt-auto pt-3 text-[16px] font-bold text-plum sm:text-[18px]">{p.price ? formatPrice(p.price) : "Consultar precio"}</p>
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={`Pedir ${p.name} por WhatsApp`}
-                      className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-teal py-[10px] text-[13px] font-semibold text-white transition-colors hover:bg-teal-dark sm:mt-4 sm:py-3 sm:text-[14px]"
-                    >
-                      <WhatsAppIcon className="size-4" />
-                      <span className="sm:hidden">Pedir</span>
-                      <span className="hidden sm:inline">Pedir por WhatsApp</span>
-                    </a>
-                  </div>
-                </li>
-              );
-            })}
+            {visible.map((p, i) => (
+              <ProductCard
+                key={p.id}
+                producto={p}
+                categoria={categories.find((c) => c.id === p.categoria_id)?.nombre}
+                tono={i % 2 === 0 ? "plum" : "teal"}
+              />
+            ))}
           </ul>
         )}
         <p className="mt-6 text-center text-[14px] text-body">

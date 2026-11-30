@@ -1,5 +1,4 @@
-import { CircleDot, Droplet, FlaskConical, Milk, Pipette, SprayCan, type LucideProps } from "lucide-react";
-import type { CategoryId } from "./data";
+import { CircleDot, Droplet, FlaskConical, Milk, Package, Pipette, SprayCan, type LucideProps } from "lucide-react";
 
 /** Pote de crema con tapa, dibujado con el mismo estilo de línea que los íconos de lucide. */
 function CreamJar({ size = 24, strokeWidth = 2, className, ...props }: LucideProps) {
@@ -24,7 +23,7 @@ function CreamJar({ size = 24, strokeWidth = 2, className, ...props }: LucidePro
   );
 }
 
-const icons: Record<CategoryId, React.ComponentType<LucideProps>> = {
+const icons: Record<string, React.ComponentType<LucideProps>> = {
   perfumeria: SprayCan,
   cosmeticos: CreamJar,
   goteros: Pipette,
@@ -34,7 +33,7 @@ const icons: Record<CategoryId, React.ComponentType<LucideProps>> = {
   tapas: CircleDot,
 };
 
-export function CategoryIcon({ id, ...props }: { id: CategoryId } & LucideProps) {
-  const Icon = icons[id];
+export function CategoryIcon({ categoria, ...props }: { categoria: string | null } & Omit<LucideProps, "id">) {
+  const Icon = (categoria && icons[categoria]) || Package;
   return <Icon aria-hidden="true" {...props} />;
 }

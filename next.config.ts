@@ -8,6 +8,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const nextConfig: NextConfig = {
   output: isStatic ? "export" : "standalone",
   basePath,
+  trailingSlash: true,
   images: { unoptimized: isStatic },
 };
 

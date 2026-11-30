@@ -1,9 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import { MapPin } from "lucide-react";
-import { ASSET, address, brand, categories, mapsHref, nav, social, whatsappHref } from "./data";
+import { enlaceWhatsApp, useAjustes, useCatalogo } from "@/lib/tienda";
+import { ASSET, address, brand, mapsHref, nav, social } from "./data";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 export function SiteFooter() {
+  const { categorias } = useCatalogo();
+  const whatsappHref = enlaceWhatsApp(useAjustes());
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return (
     <footer id="contacto" className="scroll-mt-20 bg-teal-dark text-white">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
@@ -33,9 +39,14 @@ export function SiteFooter() {
         <nav aria-label="Secciones">
           <p className="text-[15px] font-bold text-mint">La tienda</p>
           <ul className="mt-4 space-y-3 text-[14px] text-white/85">
+            <li>
+              <a href={`${base}/admin/`} className="hover:text-white hover:underline">
+                Acceso del personal
+              </a>
+            </li>
             {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className="hover:text-white hover:underline">
+                <a href={`${base}/${n.href}`} className="hover:text-white hover:underline">
                   {n.label}
                 </a>
               </li>
@@ -45,8 +56,8 @@ export function SiteFooter() {
         <div>
           <p className="text-[15px] font-bold text-mint">Categorías</p>
           <ul className="mt-4 space-y-3 text-[14px] text-white/85">
-            {categories.map((c) => (
-              <li key={c.id}>{c.label}</li>
+            {categorias.map((c) => (
+              <li key={c.id}>{c.nombre}</li>
             ))}
           </ul>
         </div>

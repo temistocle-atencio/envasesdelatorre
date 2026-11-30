@@ -3,11 +3,12 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { whatsappHref } from "./data";
+import { enlaceWhatsApp, useAjustes } from "@/lib/tienda";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 export function FloatingWidgets() {
   const [showTop, setShowTop] = useState(false);
+  const whatsappHref = enlaceWhatsApp(useAjustes());
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 500);

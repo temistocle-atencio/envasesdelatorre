@@ -1,11 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import { Clock, HeartHandshake, MapPin, PackageCheck, Sparkles, Store } from "lucide-react";
-import { ASSET, address, brand, mapsEmbed, mapsHref, schedule, steps, whatsappHref } from "./data";
+import { enlaceWhatsApp, useAjustes } from "@/lib/tienda";
+import { ASSET, address, brand, mapsEmbed, mapsHref, steps } from "./data";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 const stepIcons = [PackageCheck, WhatsAppIcon, Store];
 
 export function HowToBuy() {
+  const whatsappHref = enlaceWhatsApp(useAjustes());
   return (
     <section id="como-comprar" aria-labelledby="titulo-comprar" className="mt-20 scroll-mt-20 bg-mint py-16 lg:mt-24 lg:py-20">
       <div className="mx-auto max-w-[1200px] px-5">
@@ -92,6 +96,9 @@ export function About() {
 }
 
 export function Visit() {
+  const ajustes = useAjustes();
+  const whatsappHref = enlaceWhatsApp(ajustes);
+  const schedule = (ajustes.horario || "").split("\n").filter(Boolean);
   return (
     <section id="visitanos" aria-labelledby="titulo-visitanos" className="mx-auto max-w-[1200px] scroll-mt-20 px-5 pb-20">
       <div className="grid overflow-hidden rounded-[28px] bg-white shadow-[0_10px_30px_rgba(42,42,42,0.08)] lg:grid-cols-[1fr_1.3fr]">
