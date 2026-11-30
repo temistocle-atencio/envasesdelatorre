@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { enlaceWhatsAppCliente, estados, formatoPesos, type EstadoPedido } from "@/lib/tienda";
 import { WhatsAppIcon } from "../whatsapp-icon";
+import { Abonar } from "./cuentas";
 import { Aviso, Boton, campo, Tarjeta } from "./ui";
 
 type Pedido = {
@@ -175,6 +176,18 @@ function DetallePedido({
   const [items, setItems] = useState<Item[]>([]);
   const [nota, setNota] = useState(pedido.nota_interna);
   const [error, setError] = useState<string | null>(null);
+  const [cobrado, setCobrado] = useState(0);
+  const [cobrando, setCobrando] = useState(false);
+  const [versionCobro, setVersionCobro] = useState(0);
+
+  useEffect(() => {
+    supabase
+      .from("movimientos")
+      .select("valor")
+      .eq("pedido_numero", pedido.numero)
+      .eq("anulado", false)
+      .then(({ data }) => setCobrado((data ?? []).reduce((s, m) => s + (m.valor as number), 0)));
+  }, [pedido.numero, versionCobro]);
 
   useEffect(() => {
     supabase
@@ -257,6 +270,33 @@ function DetallePedido({
           <span>Total</span>
           <span>{formatoPesos(pedido.total)}</span>
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#f6f7f7] p-4 text-[14px]">
+          <span>
+            Cobrado: <b>{formatoPesos(cobrado)}</b> de {formatoPesos(pedido.total)}
+            {pedido.total > 0 && cobrado >= pedido.total && <b className="ml-2 text-leaf">Pagado</b>}
+          </span>
+          {pedido.estado !== "cancelado" && pedido.total - cobrado > 0 && (
+            <Boton className="px-3 py-1.5 text-[13px]" onClick={() => setCobrando(true)}>
+              Registrar pago
+            </Boton>
+          )}
+        </div>
+        {cobrando && (
+          <Abonar
+            titulo={`Cobro del pedido ${numeroPedido(pedido.numero)}`}
+            tipo="cobro_pedido"
+            numero={pedido.numero}
+            campoNumero="pedido_numero"
+            saldo={pedido.total - cobrado}
+            esAdmin={esAdmin}
+            alCerrar={() => setCobrando(false)}
+            alGuardar={() => {
+              setCobrando(false);
+              setVersionCobro((v) => v + 1);
+            }}
+          />
+        )}
 
         <h3 className="mt-6 text-[15px] font-bold">Estado</h3>
         <div className="mt-2 flex flex-wrap gap-2">

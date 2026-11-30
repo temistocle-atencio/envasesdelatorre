@@ -15,17 +15,20 @@ Página web de **Envases De La Torre**, tienda de envases para perfumería, cosm
 - Página de confirmación con número de pedido y botón para enviarlo por WhatsApp
 
 **Panel de administración (`/admin`):**
-- Entrar con correo y contraseña
-- Pedidos: lista en tiempo real, cambio de estado y botón para escribirle al cliente por WhatsApp
-- Productos: crear, editar, subir fotos, precios, existencias y agotados
-- Categorías, usuarios y ajustes (número de WhatsApp, horario, domicilios)
+- **Resumen:** pedidos nuevos, ventas del mes, agotados y lo más pedido; aviso con sonido cuando llega un pedido
+- **Pedidos en línea:** estados, cobro y botón para escribirle al cliente por WhatsApp
+- **Inventario:** productos (código de barras, stock, valor de compra y de venta, importar y exportar a Excel) y categorías
+- **Compras:** nueva compra (sube el stock), historial con anulación y proveedores
+- **Gastos:** gastos de contado o a crédito y categorías de gastos
+- **Cuentas:** cuentas por cobrar, cuentas por pagar (con abonos) y flujo de efectivo
+- **Ajustes:** usuarios y configuración de la tienda
 
 **Roles:**
 
 | Rol | Qué puede hacer |
 |---|---|
 | Administrador | Todo |
-| Vendedor | Atender pedidos y cambiar existencias o agotados |
+| Vendedor | Atender pedidos, cobrarlos, ver productos y cambiar existencias o agotados |
 | Sin rol | Nada (cuenta recién creada, esperando aprobación) |
 
 ## Tecnologías
@@ -42,6 +45,10 @@ El esquema está en `supabase/migrations/`:
 
 - `0001_tienda.sql`: tablas, roles, reglas de seguridad (RLS) y fotos
 - `0002_datos_iniciales.sql`: categorías, ajustes y productos de ejemplo
+- `0003_demo_y_datos.sql`: modo demostración y autorización de datos personales
+- `0004_inventario_compras_gastos_cuentas.sql`: compras, proveedores, gastos y movimientos de dinero
+
+Toda plata que entra o sale queda en la tabla `movimientos`; de ahí salen los saldos de las cuentas y el flujo de efectivo.
 
 Los precios de un pedido siempre se calculan en la base de datos (función `crear_pedido`), no en el navegador.
 

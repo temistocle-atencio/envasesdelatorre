@@ -26,7 +26,16 @@ export type Producto = {
   destacado: boolean;
   imagen: string | null;
   orden: number;
+  codigo_barras: string;
+  /** Valor de compra: solo llega al panel del personal. */
+  costo?: number | null;
 };
+
+/** Columnas que puede leer la tienda pública (sin el valor de compra). */
+export const COLUMNAS_PUBLICAS =
+  "id, nombre, categoria_id, descripcion, referencia, precio, cantidad_minima, multiplo, existencias, agotado, activo, destacado, imagen, orden, codigo_barras";
+
+export const METODOS_PAGO = ["Efectivo", "Nequi", "Daviplata", "Transferencia", "Tarjeta"];
 
 export type EstadoPedido = "nuevo" | "confirmado" | "listo" | "enviado" | "entregado" | "cancelado";
 
@@ -69,7 +78,7 @@ export function useCatalogo() {
     let activo = true;
     Promise.all([
       supabase.from("categorias").select("*").eq("activa", true).order("orden"),
-      supabase.from("productos").select("*").eq("activo", true).order("orden").order("nombre"),
+      supabase.from("productos").select(COLUMNAS_PUBLICAS).eq("activo", true).order("orden").order("nombre"),
     ]).then(([c, p]) => {
       if (!activo) return;
       if (c.error || p.error) setError("No pudimos cargar el catálogo. Revisa tu conexión e intenta de nuevo.");

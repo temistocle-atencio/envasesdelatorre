@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CloudUpload, Download, ImagePlus, Loader2, RefreshCw, RotateCcw, Search, SquarePen, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { FOTOS_BUCKET, supabase, urlFoto } from "@/lib/supabase";
 import { formatoPesos, type Categoria, type Producto } from "@/lib/tienda";
 import { CategoryIcon } from "../category-icon";
 import { Aviso, Boton, campo, Tarjeta } from "./ui";
+import { aNumero, BotonBarra, descargarCSV, Encabezado, EstadoTexto, Filtro, leerCSV, Paginacion, Tabla } from "./tabla";
 
 const nuevoProducto: Omit<Producto, "id"> = {
   nombre: "",
@@ -23,126 +24,210 @@ const nuevoProducto: Omit<Producto, "id"> = {
   destacado: false,
   imagen: null,
   orden: 0,
+  codigo_barras: "",
+  costo: null,
 };
+
+const POR_PAGINA = 10;
 
 export function ProductosPanel({ esAdmin }: { esAdmin: boolean }) {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [busqueda, setBusqueda] = useState("");
+  const [categoria, setCategoria] = useState("todas");
+  const [mostrar, setMostrar] = useState<"activos" | "inactivos" | "bajo" | "todos">("activos");
+  const [pagina, setPagina] = useState(1);
   const [editando, setEditando] = useState<Producto | Omit<Producto, "id"> | null>(null);
   const [version, setVersion] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const archivo = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     Promise.all([
-      supabase.from("productos").select("*").order("orden").order("nombre"),
+      supabase.from("productos").select("*").order("nombre"),
       supabase.from("categorias").select("*").order("orden"),
     ]).then(([p, c]) => {
-      if (p.error) setError(p.error.message);
+      if (p.error) setMensaje({ tipo: "error", texto: p.error.message });
       setProductos((p.data as Producto[]) ?? []);
       setCategorias((c.data as Categoria[]) ?? []);
     });
   }, [version]);
 
+  const nombreCategoria = (id: string | null) => categorias.find((c) => c.id === id)?.nombre ?? "Sin categoría";
+
   const lista = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return q ? productos.filter((p) => `${p.nombre} ${p.referencia}`.toLowerCase().includes(q)) : productos;
-  }, [productos, busqueda]);
+    return productos.filter((p) => {
+      if (categoria !== "todas" && p.categoria_id !== categoria) return false;
+      if (mostrar === "activos" && !p.activo) return false;
+      if (mostrar === "inactivos" && p.activo) return false;
+      if (mostrar === "bajo" && !(p.agotado || (p.existencias !== null && p.existencias <= Math.max(p.cantidad_minima, 5)))) return false;
+      return !q || `${p.nombre} ${p.referencia} ${p.codigo_barras}`.toLowerCase().includes(q);
+    });
+  }, [productos, busqueda, categoria, mostrar]);
 
-  async function alternar(p: Producto, campoBool: "agotado" | "activo") {
-    const { error: err } = await supabase.from("productos").update({ [campoBool]: !p[campoBool] }).eq("id", p.id);
-    if (err) setError(err.message);
+  const paginaActual = Math.min(pagina, Math.max(1, Math.ceil(lista.length / POR_PAGINA)));
+  const visibles = lista.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
+
+  async function alternarActivo(p: Producto) {
+    if (p.activo && !window.confirm(`¿Desactivar "${p.nombre}"? Deja de verse en la tienda.`)) return;
+    const { error: err } = await supabase.from("productos").update({ activo: !p.activo }).eq("id", p.id);
+    if (err) setMensaje({ tipo: "error", texto: err.message });
     else setVersion((v) => v + 1);
+  }
+
+  async function importar(f: File | undefined) {
+    if (!f) return;
+    const filas = leerCSV(await f.text()).map((r) => ({
+      nombre: r.nombre ?? r.producto ?? "",
+      codigo_barras: r.codigo_de_barras ?? r.codigo ?? r.codigo_barras ?? "",
+      categoria: r.categoria ?? "",
+      stock: aNumero(r.stock ?? r.existencias),
+      valor_compra: aNumero(r.valor_de_compra ?? r.valor_compra ?? r.costo),
+      valor_venta: aNumero(r.valor_de_venta ?? r.valor_venta ?? r.precio),
+    }));
+    if (archivo.current) archivo.current.value = "";
+    if (filas.length === 0) return setMensaje({ tipo: "error", texto: "El archivo no tiene filas. Revisa que la primera fila tenga los títulos." });
+    const { data, error: err } = await supabase.rpc("importar_productos", { filas });
+    if (err) return setMensaje({ tipo: "error", texto: `No se pudo importar: ${err.message}` });
+    const r = data as { creados: number; actualizados: number };
+    setMensaje({ tipo: "ok", texto: `Lista importada: ${r.creados} productos nuevos y ${r.actualizados} actualizados.` });
+    setVersion((v) => v + 1);
+  }
+
+  function exportar() {
+    descargarCSV("productos.csv", [
+      ["Código de barras", "Nombre", "Categoría", "Stock", "Valor de compra", "Valor de venta", "Estado"],
+      ...lista.map((p) => [p.codigo_barras, p.nombre, nombreCategoria(p.categoria_id), p.existencias ?? "", p.costo ?? "", p.precio ?? "", p.activo ? "Activo" : "Inactivo"]),
+    ]);
   }
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-bold">Productos</h1>
-          <p className="text-[14px] text-body">{productos.length} productos en el catálogo</p>
+      <Encabezado titulo="Listado de productos" subtitulo="Inventario de la tienda" />
+      <Tarjeta className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-end gap-3 lg:gap-5">
+          <Filtro etiqueta="Categoría" className="w-full sm:w-[220px]">
+            <select value={categoria} onChange={(e) => { setCategoria(e.target.value); setPagina(1); }} className={campo}>
+              <option value="todas">Todas</option>
+              {categorias.map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
+            </select>
+          </Filtro>
+          <Filtro etiqueta="Mostrar" className="w-full sm:w-[200px]">
+            <select value={mostrar} onChange={(e) => { setMostrar(e.target.value as typeof mostrar); setPagina(1); }} className={campo}>
+              <option value="activos">Activos</option>
+              <option value="inactivos">Inactivos</option>
+              <option value="bajo">Bajo el mínimo / agotados</option>
+              <option value="todos">Todos</option>
+            </select>
+          </Filtro>
+          {esAdmin && (
+            <label>
+              <BotonBarra texto="Importar productos" Icono={CloudUpload} as="span" />
+              <input ref={archivo} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => importar(e.target.files?.[0])} />
+            </label>
+          )}
+          <BotonBarra texto="Exportar a Excel" Icono={Download} onClick={exportar} />
+          <BotonBarra texto="Actualizar" Icono={RefreshCw} onClick={() => setVersion((v) => v + 1)} />
+          <div className="ml-auto flex w-full gap-2 sm:w-auto">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border-2 border-black/10 bg-white px-3 sm:w-[280px]">
+              <Search className="size-4 shrink-0 text-body" />
+              <input
+                value={busqueda}
+                onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }}
+                placeholder="Buscar por nombre o código"
+                aria-label="Buscar productos"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-[14px] outline-none"
+              />
+            </label>
+            {esAdmin && (
+              <button
+                type="button"
+                onClick={() => setEditando({ ...nuevoProducto, orden: productos.length + 1 })}
+                className="cursor-pointer rounded-[12px] bg-plum px-5 text-[15px] font-bold text-white hover:bg-plum-dark"
+              >
+                Nuevo
+              </button>
+            )}
+          </div>
+        </div>
+        {mensaje && (
+          <div className="mt-4">
+            <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>
+          </div>
+        )}
+
+        <div className="mt-4">
+          <Tabla
+            vacio={busqueda ? `No hay productos con «${busqueda}»` : "No se encontraron productos"}
+            columnas={[
+              { titulo: "Item", className: "w-[60px]" },
+              { titulo: "Código de barras" },
+              { titulo: "Nombre", className: "min-w-[220px]" },
+              { titulo: "Stock" },
+              { titulo: "Valor de compra" },
+              { titulo: "Valor de venta" },
+              { titulo: "Categoría" },
+              { titulo: "Estado" },
+              { titulo: "Acciones" },
+            ]}
+          >
+            {visibles.map((p, i) => {
+              const foto = urlFoto(p.imagen);
+              const bajo = p.existencias !== null && p.existencias <= Math.max(p.cantidad_minima, 5);
+              return (
+                <tr key={p.id} className={cn(!p.activo && "opacity-60")}>
+                  <td className="text-center">{(paginaActual - 1) * POR_PAGINA + i + 1}</td>
+                  <td className="text-center font-mono text-[13px]">{p.codigo_barras || "—"}</td>
+                  <td>
+                    <span className="flex items-center gap-2">
+                      <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-plum-soft text-plum">
+                        {foto ? <Image src={foto} alt="" fill unoptimized sizes="32px" className="object-cover" /> : <CategoryIcon categoria={p.categoria_id} className="size-4" />}
+                      </span>
+                      <span>
+                        {p.nombre}
+                        {p.agotado && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Agotado</span>}
+                      </span>
+                    </span>
+                  </td>
+                  <td className={cn("text-right whitespace-nowrap", bajo && "font-semibold text-plum")}>{p.existencias === null ? "—" : `${p.existencias} und`}</td>
+                  <td className="text-right">{p.costo != null ? formatoPesos(p.costo).replace("$", "").trim() : "—"}</td>
+                  <td className="text-right">{p.precio !== null ? formatoPesos(p.precio).replace("$", "").trim() : "Consultar"}</td>
+                  <td className="text-center">{nombreCategoria(p.categoria_id)}</td>
+                  <td className="text-center"><EstadoTexto activo={p.activo} /></td>
+                  <td>
+                    <span className="flex justify-center gap-1">
+                      <button type="button" onClick={() => setEditando(p)} aria-label={`Editar ${p.nombre}`} title="Editar" className="flex size-8 cursor-pointer items-center justify-center rounded-[8px] text-teal hover:bg-mint">
+                        <SquarePen className="size-[18px]" />
+                      </button>
+                      {esAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => alternarActivo(p)}
+                          aria-label={p.activo ? `Desactivar ${p.nombre}` : `Reactivar ${p.nombre}`}
+                          title={p.activo ? "Desactivar" : "Reactivar"}
+                          className={cn("flex size-8 cursor-pointer items-center justify-center rounded-[8px]", p.activo ? "text-plum hover:bg-plum-soft" : "text-leaf hover:bg-mint")}
+                        >
+                          {p.activo ? <Trash2 className="size-[18px]" /> : <RotateCcw className="size-[18px]" />}
+                        </button>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </Tabla>
+          <Paginacion pagina={paginaActual} total={lista.length} porPagina={POR_PAGINA} etiqueta="productos" alCambiar={setPagina} />
         </div>
         {esAdmin && (
-          <Boton onClick={() => setEditando({ ...nuevoProducto, orden: productos.length + 1 })}>
-            <Plus className="size-4" />
-            Nuevo producto
-          </Boton>
+          <p className="mt-3 text-[12px] text-body">
+            Para importar, usa un archivo CSV con los títulos: Nombre, Código de barras, Categoría, Stock, Valor de compra, Valor de venta. Si el
+            producto ya existe (mismo código o nombre) se actualiza.
+          </p>
         )}
-      </div>
-
-      <label className="mt-5 flex max-w-[420px] items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-sm">
-        <Search className="size-4 text-body" />
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre o referencia"
-          aria-label="Buscar productos"
-          className="flex-1 bg-transparent text-[14px] outline-none"
-        />
-      </label>
-
-      {error && (
-        <div className="mt-4">
-          <Aviso>{error}</Aviso>
-        </div>
-      )}
-
-      <ul className="mt-4 space-y-2">
-        {lista.map((p) => {
-          const foto = urlFoto(p.imagen);
-          return (
-            <li key={p.id} className={cn("flex flex-wrap items-center gap-3 rounded-[16px] bg-white p-3 shadow-[0_2px_10px_rgba(42,42,42,0.05)]", !p.activo && "opacity-60")}>
-              <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-plum-soft text-plum">
-                {foto ? (
-                  <Image src={foto} alt="" fill unoptimized sizes="56px" className="object-cover" />
-                ) : (
-                  <CategoryIcon categoria={p.categoria_id} className="size-7" strokeWidth={1.4} />
-                )}
-              </div>
-              <div className="min-w-[160px] flex-1">
-                <p className="font-semibold">{p.nombre}</p>
-                <p className="text-[13px] text-body">
-                  {categorias.find((c) => c.id === p.categoria_id)?.nombre ?? "Sin categoría"}
-                  {p.referencia && ` · Ref. ${p.referencia}`}
-                  {p.existencias !== null && ` · ${p.existencias} en existencia`}
-                </p>
-              </div>
-              <span className="w-[110px] text-right font-semibold">{p.precio !== null ? formatoPesos(p.precio) : "Consultar"}</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => alternar(p, "agotado")}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold",
-                    p.agotado ? "bg-ink text-white" : "bg-mint text-teal",
-                  )}
-                  title="Cambiar disponibilidad"
-                >
-                  {p.agotado ? "Agotado" : "Disponible"}
-                </button>
-                {esAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => alternar(p, "activo")}
-                    className={cn("cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold", p.activo ? "bg-black/5" : "bg-plum-soft text-plum")}
-                    title="Mostrar u ocultar en la tienda"
-                  >
-                    {p.activo ? "Visible" : "Oculto"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setEditando(p)}
-                  aria-label={`Editar ${p.nombre}`}
-                  className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/5 hover:bg-mint"
-                >
-                  <Pencil className="size-4" />
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      </Tarjeta>
 
       {editando && (
         <EditorProducto
@@ -289,12 +374,34 @@ function EditorProducto({
             Referencia
             <input disabled={soloLectura} value={p.referencia} onChange={(e) => set("referencia", e.target.value)} className={campo} />
           </label>
+          <label className="text-[14px] font-semibold">
+            Código de barras
+            <input
+              disabled={soloLectura}
+              value={p.codigo_barras}
+              onChange={(e) => set("codigo_barras", e.target.value.trim())}
+              placeholder="Escanéalo o escríbelo"
+              className={campo}
+            />
+          </label>
+          <label className="text-[14px] font-semibold">
+            Valor de compra (COP)
+            <input
+              type="number"
+              min={0}
+              disabled={soloLectura}
+              value={p.costo ?? ""}
+              onChange={(e) => set("costo", numero(e.target.value))}
+              placeholder="Lo que te cuesta"
+              className={campo}
+            />
+          </label>
           <label className="text-[14px] font-semibold sm:col-span-2">
             Descripción
             <input disabled={soloLectura} value={p.descripcion} onChange={(e) => set("descripcion", e.target.value)} className={campo} />
           </label>
           <label className="text-[14px] font-semibold">
-            Precio por unidad (COP)
+            Valor de venta por unidad (COP)
             <input
               type="number"
               min={0}
