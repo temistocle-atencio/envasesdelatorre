@@ -72,6 +72,15 @@ export function AjustesPanel() {
         <label className="flex items-center gap-2 text-[14px] font-semibold">
           <input
             type="checkbox"
+            checked={valores.modo_demo === "true"}
+            onChange={(e) => set("modo_demo", e.target.checked ? "true" : "false")}
+            className="size-4 accent-teal"
+          />
+          Modo demostración (muestra un aviso arriba de la tienda)
+        </label>
+        <label className="flex items-center gap-2 text-[14px] font-semibold">
+          <input
+            type="checkbox"
             checked={valores.domicilios !== "false"}
             onChange={(e) => set("domicilios", e.target.checked ? "true" : "false")}
             className="size-4 accent-teal"

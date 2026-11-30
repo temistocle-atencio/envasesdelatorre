@@ -8,6 +8,7 @@ import { enlaceWhatsApp, useAjustes } from "@/lib/tienda";
 import { ASSET, brand, nav } from "./data";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { CartButton, CartDrawer } from "./cart-drawer";
+import { DemoBanner } from "./demo-banner";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -28,6 +29,7 @@ export function SiteHeader() {
 
   return (
     <>
+      <DemoBanner />
       <header
         className={cn(
           "sticky top-0 z-50 bg-white/95 backdrop-blur transition-shadow",

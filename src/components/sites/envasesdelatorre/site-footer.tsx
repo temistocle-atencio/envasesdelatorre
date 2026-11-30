@@ -40,6 +40,11 @@ export function SiteFooter() {
           <p className="text-[15px] font-bold text-mint">La tienda</p>
           <ul className="mt-4 space-y-3 text-[14px] text-white/85">
             <li>
+              <a href={`${base}/privacidad/`} className="hover:text-white hover:underline">
+                Política de datos
+              </a>
+            </li>
+            <li>
               <a href={`${base}/admin/`} className="hover:text-white hover:underline">
                 Acceso del personal
               </a>

@@ -10,10 +10,19 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
+const sitio = process.env.NEXT_PUBLIC_SITE_URL || "https://temistocle-atencio.github.io";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(sitio),
   title: "Envases De La Torre: tienda de envases en Riohacha",
   description:
     "Tienda de envases en Riohacha: envases para perfumería, cosméticos y más. Calle 7 # 9 - 03.",
+  openGraph: {
+    title: "Envases De La Torre",
+    description: "Encuentra el envase ideal para tu producto. Haz tu pedido en línea en Riohacha.",
+    locale: "es_CO",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

@@ -33,6 +33,7 @@ export function Checkout() {
       entrega,
       direccion: entrega === "domicilio" ? String(f.get("direccion") || "") : "",
       notas: String(f.get("notas") || ""),
+      acepta_datos: f.get("acepta_datos") === "on",
     };
     setEnviando(true);
     const { data, error: err } = await supabase.rpc("crear_pedido", {
@@ -120,6 +121,17 @@ export function Checkout() {
         <label className="mt-4 block text-[14px] font-semibold">
           Notas (opcional)
           <textarea name="notas" rows={3} placeholder="Colores, medidas, a qué hora pasas a recoger…" className={campo} />
+        </label>
+
+        <label className="mt-5 flex items-start gap-3 text-[13px] leading-snug text-body">
+          <input type="checkbox" name="acepta_datos" required className="mt-0.5 size-4 shrink-0 accent-teal" />
+          <span>
+            Autorizo a Envases De La Torre a tratar mis datos personales para gestionar mi pedido, según su{" "}
+            <Link href="/privacidad/" target="_blank" className="font-semibold text-teal underline">
+              política de tratamiento de datos
+            </Link>
+            .
+          </span>
         </label>
 
         {error && (
