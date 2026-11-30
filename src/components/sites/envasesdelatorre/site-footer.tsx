@@ -1,61 +1,75 @@
 import Image from "next/image";
-import { ASSET, brand, footerContact, footerProducts, social } from "./data";
-
-const heading = "text-[14px] leading-[14px] font-bold text-[#d6ffbc]";
-const link = "flex min-h-[36px] items-center text-[14px] leading-[20px] font-medium text-white hover:underline";
+import { MapPin, MessageCircle } from "lucide-react";
+import { ASSET, address, brand, categories, mapsHref, nav, social, whatsappHref } from "./data";
 
 export function SiteFooter() {
   return (
-    <footer id="contacto" className="scroll-mt-[87px] bg-[#188436] pt-[50px] pb-[40px] text-white md:pb-[36px]">
-      <div className="mx-auto px-[20px] min-[1025px]:max-w-[1230px] min-[1025px]:px-0">
-        <hr className="border-0 border-t border-white" />
-        <div className="grid gap-y-[20px] pt-[55px] min-[1025px]:grid-cols-[306px_255px_306px] min-[1025px]:justify-center min-[1025px]:gap-x-[80px] min-[1025px]:pt-[77px] min-[1025px]:pb-[90px]">
-          <div id="nosotros" className="scroll-mt-[120px]">
-            <span className="inline-block rounded-[16px] bg-white px-[18px] py-[10px]">
-              <Image src={`${ASSET}/${brand.logo}`} alt={brand.name} width={brand.logoW} height={brand.logoH} unoptimized className="h-[97px] w-auto" />
-            </span>
-            <p className="mt-[20px] text-[14px] leading-[19.6px] font-medium">
-              Somos Envases De La Torre, una tienda de envases en Riohacha. Tenemos envases para perfumería, cosméticos y mucho más para tu negocio.
-            </p>
-            <ul className="mt-[20px] flex gap-[8px]">
-              {social.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} className="block size-[27px] hover:opacity-80">
-                    <Image src={`${ASSET}/${s.icon}`} alt="" width={27} height={27} unoptimized />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <nav aria-label="Nuestros productos" className="mt-[7px] min-[1025px]:mt-0">
-            <p className={heading}>Nuestros productos</p>
-            <ul className="mt-[20px]">
-              {footerProducts.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noopener" className={link}>
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div>
-            <p className={heading}>Servicio al cliente</p>
-            <ul className="mt-[20px] flex flex-col gap-[8px]">
-              {footerContact.map((c) => (
-                <li key={c.label}>
-                  <a href={c.href} target="_blank" rel="noopener" className="flex items-center gap-[6px] text-[14px] leading-[22.4px] font-medium hover:underline">
-                    <Image src={`${ASSET}/${c.icon}`} alt="" width={12} height={12} unoptimized className="size-[12px]" />
-                    {c.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <footer id="contacto" className="scroll-mt-20 bg-teal-dark text-white">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+        <div>
+          <span className="inline-block rounded-[18px] bg-white px-5 py-3">
+            <Image src={`${ASSET}/${brand.logo}`} alt={brand.name} width={brand.logoW} height={brand.logoH} unoptimized className="h-[64px] w-auto" />
+          </span>
+          <p className="mt-5 max-w-[300px] text-[14px] leading-relaxed text-white/80">
+            Tienda de envases para perfumería, cosméticos y más, en Riohacha.
+          </p>
+          <ul className="mt-5 flex gap-3">
+            {social.map((s) => (
+              <li key={s.label}>
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={s.label}
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                >
+                  <Image src={`${ASSET}/${s.icon}`} alt="" width={22} height={22} unoptimized />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <hr className="mt-[70px] border-0 border-t border-white min-[1025px]:mt-0" />
-        <p className="mt-[40px] text-center text-[12px] leading-[12px] font-medium">
-          Copyright © {new Date().getFullYear()} {brand.name}. Todos los derechos reservados
+        <nav aria-label="Secciones">
+          <p className="text-[15px] font-bold text-mint">La tienda</p>
+          <ul className="mt-4 space-y-3 text-[14px] text-white/85">
+            {nav.map((n) => (
+              <li key={n.href}>
+                <a href={n.href} className="hover:text-white hover:underline">
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p className="text-[15px] font-bold text-mint">Categorías</p>
+          <ul className="mt-4 space-y-3 text-[14px] text-white/85">
+            {categories.map((c) => (
+              <li key={c.id}>{c.label}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-[15px] font-bold text-mint">Contacto</p>
+          <ul className="mt-4 space-y-4 text-[14px] text-white/85">
+            <li>
+              <a href={whatsappHref} target="_blank" rel="noopener" className="flex items-center gap-2 hover:text-white hover:underline">
+                <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                Escríbenos por WhatsApp
+              </a>
+            </li>
+            <li>
+              <a href={mapsHref} target="_blank" rel="noopener" className="flex items-center gap-2 hover:text-white hover:underline">
+                <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                {address}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-[1200px] px-5 py-6 text-center text-[13px] text-white/60">
+          © {new Date().getFullYear()} {brand.name}. Todos los derechos reservados.
         </p>
       </div>
     </footer>
