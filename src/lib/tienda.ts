@@ -27,13 +27,28 @@ export type Producto = {
   imagen: string | null;
   orden: number;
   codigo_barras: string;
-  /** Valor de compra: solo llega al panel del personal. */
+  unidad?: string;
+  imagen_url?: string;
+  en_linea?: boolean;
+  precio_mayor?: number | null;
+  caracteristicas?: { caracteristica: string; valor: string }[];
+  nota_garantia?: string;
+  /** Datos que solo llegan al panel del personal. */
   costo?: number | null;
+  tipo?: "producto" | "insumo" | "receta";
+  impuesto?: number;
+  vence?: string | null;
+  maneja_inventario?: boolean;
+  margen?: number | null;
+  stock_minimo?: number;
+  bodegas?: { bodega: string; stock: number; minimo: number }[];
+  imeis?: string[];
+  lotes?: { numero: string; vence: string; cantidad: number }[];
 };
 
 /** Columnas que puede leer la tienda pública (sin el valor de compra). */
 export const COLUMNAS_PUBLICAS =
-  "id, nombre, categoria_id, descripcion, referencia, precio, cantidad_minima, multiplo, existencias, agotado, activo, destacado, imagen, orden, codigo_barras";
+  "id, nombre, categoria_id, descripcion, referencia, precio, cantidad_minima, multiplo, existencias, agotado, activo, destacado, imagen, orden, codigo_barras, unidad, imagen_url, en_linea, precio_mayor, caracteristicas, nota_garantia";
 
 export const METODOS_PAGO = ["Efectivo", "Nequi", "Daviplata", "Transferencia", "Tarjeta"];
 

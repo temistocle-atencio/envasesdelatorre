@@ -16,6 +16,23 @@
   --color-leaf: #7aa865;
   --color-ink: #2a2a2a;
   --color-body: #5f5f5f;
+
+  /* Panel de administración: mismos tonos del programa de escritorio, con los colores de la tienda */
+  --color-p-primario: #1f6363;
+  --color-p-profundo: #154646;
+  --color-p-acento: #7a3d5c;
+  --color-p-acento-hover: #5c2b45;
+  --color-p-suave: #e7f3f1;
+  --color-p-fondo: #f2f4f7;
+  --color-p-borde: #e3e7ec;
+  --color-p-control: #8592a3;
+  --color-p-texto: #5b6670;
+  --color-p-oscuro: #1f2933;
+  --color-p-exito: #1e7a44;
+  --color-p-error: #d64545;
+  --color-p-aviso: #fdebd3;
+  --color-p-ayuda: #6b7480;
+  --color-p-encabezado: #e9ecf0;
 }
 
 @theme inline {
@@ -158,4 +175,20 @@
     width: 80mm;
     padding: 4mm;
   }
+}
+
+/* Títulos del panel con Poppins */
+.panel .titulo-p {
+  font-family: var(--font-poppins), sans-serif;
+}
+
+/* Listas desplegables del panel con el triángulo relleno del programa de escritorio */
+.panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%231f2933'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 11px 7px;
+  padding-right: 32px;
 }

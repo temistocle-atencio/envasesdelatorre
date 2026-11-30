@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { Session } from "@supabase/supabase-js";
-import { BellRing, ChevronRight, LogOut, Menu, X } from "lucide-react";
+import { Bell, BellRing, ChevronRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -168,6 +168,20 @@ export function AdminApp() {
     };
   }, [tieneRol]);
 
+  // Ctrl+1 abre Vender desde cualquier sección, como en el escritorio.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === "1") {
+        e.preventDefault();
+        setSeccion("vender");
+        setGrupoAbierto(null);
+      }
+      if (e.key === "Escape") setGrupoAbierto(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   useEffect(() => {
     document.title = aviso ? "(1) Pedido nuevo | Panel" : "Panel | Envases De La Torre";
   }, [aviso]);
@@ -198,47 +212,40 @@ export function AdminApp() {
   const puede = (o: Opcion) => esAdmin || !o.soloAdmin;
   const ir = (id: Seccion) => {
     setSeccion(id);
+    setGrupoAbierto(null);
     setMenuMovil(false);
   };
-  const itemClase = (activo: boolean) =>
+  const nombreSeccion =
+    menu.flatMap((e) => (e.tipo === "opcion" ? [e.opcion] : e.tipo === "grupo" ? e.opciones : [])).find((o) => o.id === seccion)?.nombre ?? "";
+  const grupoMenu = menu.find((e) => e.tipo === "grupo" && e.nombre === grupoAbierto);
+
+  // Barra lateral como la del programa de escritorio: 184 px, títulos en mayúscula, la opción activa en blanco.
+  const item = (activo: boolean) =>
     cn(
-      "flex w-full cursor-pointer items-center justify-between rounded-[10px] px-4 py-2.5 text-left text-[15px] font-semibold transition-colors",
-      activo ? "bg-white text-teal-dark" : "text-white hover:bg-white/10",
+      "titulo-p flex h-[39px] w-full cursor-pointer items-center justify-between rounded-[5px] px-3 text-left text-[15px] font-semibold transition-colors",
+      activo ? "bg-white text-p-primario" : "text-white hover:bg-white/10",
     );
 
   return (
-    <div className="lg:flex">
-      <div className="flex items-center justify-between border-b border-black/5 bg-white px-4 py-3 lg:hidden">
-        <Image src={`${ASSET}/${brand.logo}`} alt={brand.name} width={brand.logoW} height={brand.logoH} unoptimized className="h-[40px] w-auto" />
-        <button type="button" onClick={() => setMenuMovil(true)} aria-label="Abrir menú del panel" className="flex size-10 cursor-pointer items-center justify-center rounded-full text-teal hover:bg-mint">
-          <Menu className="size-6" />
-        </button>
-      </div>
+    <div className="flex min-h-screen">
       {menuMovil && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMenuMovil(false)} />}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col overflow-y-auto bg-teal-dark text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[184px] shrink-0 flex-col bg-p-primario text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
           menuMovil ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex items-center justify-between px-5 pt-5">
-          <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/`} aria-label="Ir a la tienda" className="rounded-[12px] bg-white px-3 py-2">
-            <Image src={`${ASSET}/${brand.logo}`} alt={brand.name} width={brand.logoW} height={brand.logoH} unoptimized className="h-[40px] w-auto" />
-          </a>
-          <button type="button" onClick={() => setMenuMovil(false)} aria-label="Cerrar menú" className="cursor-pointer lg:hidden">
-            <X className="size-6" />
-          </button>
-        </div>
-        <div className="px-5 pt-3 pb-2">
-          <p className="truncate text-[13px] font-semibold">{perfil.nombre || session.user.email}</p>
-          <p className="text-[12px] text-white/60">{esAdmin ? "Administrador" : "Vendedor"}</p>
-        </div>
-        <nav className="flex-1 px-3 pb-4" aria-label="Menú del panel">
+        <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/`} aria-label="Ir a la tienda" className="flex h-[58px] shrink-0 items-center px-4">
+          <span className="rounded-[5px] bg-white px-2 py-1">
+            <Image src={`${ASSET}/${brand.logo}`} alt={brand.name} width={brand.logoW} height={brand.logoH} unoptimized className="h-[34px] w-auto" />
+          </span>
+        </a>
+        <nav className="flex-1 overflow-y-auto px-4 pb-4" aria-label="Menú del panel">
           {menu.map((e) => {
             if (e.tipo === "titulo") {
               if (e.soloAdmin && !esAdmin) return null;
               return (
-                <p key={e.nombre} className="mt-5 mb-1 px-4 text-[12px] font-bold tracking-wider text-white/60 uppercase">
+                <p key={e.nombre} className="titulo-p mt-[18px] mb-[6px] px-3 text-[12px] font-semibold tracking-[0.04em] text-white/85 uppercase">
                   {e.nombre}
                 </p>
               );
@@ -246,67 +253,93 @@ export function AdminApp() {
             if (e.tipo === "opcion") {
               if (!puede(e.opcion)) return null;
               return (
-                <button key={e.opcion.id} type="button" onClick={() => ir(e.opcion.id)} className={itemClase(seccion === e.opcion.id)}>
+                <button key={e.opcion.id} type="button" onClick={() => ir(e.opcion.id)} className={cn(item(seccion === e.opcion.id), "mb-[5px]")}>
                   {e.opcion.nombre}
+                  {e.opcion.id === "vender" && <span className="font-[family-name:var(--font-inter)] text-[12px] font-normal opacity-80">Ctrl+1</span>}
                 </button>
               );
             }
             const opciones = e.opciones.filter(puede);
             if (opciones.length === 0) return null;
             const contieneActiva = opciones.some((o) => o.id === seccion);
-            const abierto = grupoAbierto === e.nombre || (grupoAbierto === null && contieneActiva);
             return (
-              <div key={e.nombre}>
-                <button
-                  type="button"
-                  aria-expanded={abierto}
-                  onClick={() => setGrupoAbierto(abierto ? "" : e.nombre)}
-                  className={itemClase(contieneActiva && !abierto)}
-                >
-                  {e.nombre}
-                  <ChevronRight className={cn("size-4 transition-transform", abierto && "rotate-90")} />
-                </button>
-                {abierto && (
-                  <div className="mt-1 mb-2 ml-3 border-l border-white/20 pl-2">
-                    {opciones.map((o) => (
-                      <button
-                        key={o.id}
-                        type="button"
-                        onClick={() => ir(o.id)}
-                        className={cn(
-                          "block w-full cursor-pointer rounded-[8px] px-3 py-2 text-left text-[14px] transition-colors",
-                          seccion === o.id ? "bg-white font-semibold text-teal-dark" : "text-white/85 hover:bg-white/10",
-                        )}
-                      >
-                        {o.nombre}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <button
+                key={e.nombre}
+                type="button"
+                aria-expanded={grupoAbierto === e.nombre}
+                onClick={() => setGrupoAbierto(grupoAbierto === e.nombre ? null : e.nombre)}
+                className={cn(item(contieneActiva || grupoAbierto === e.nombre), "mb-[5px]")}
+              >
+                {e.nombre}
+                <ChevronRight className="size-4" strokeWidth={2.2} />
+              </button>
             );
           })}
-          <button type="button" onClick={salir} className="mt-6 flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-4 py-2.5 text-[15px] font-semibold text-white/80 hover:bg-white/10">
-            <LogOut className="size-[18px]" />
-            Salir
-          </button>
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-10">
-        {aviso && (
-          <div role="status" className="mb-5 flex flex-wrap items-center gap-3 rounded-[16px] bg-plum px-5 py-4 text-white shadow-lg">
-            <BellRing className="size-5 animate-bounce" />
-            <p className="flex-1 font-semibold">
-              ¡Pedido nuevo #{String(aviso.numero).padStart(4, "0")} de {aviso.nombre}!
-            </p>
+
+      {/* Submenú que se abre al lado, como en el escritorio */}
+      {grupoMenu && grupoMenu.tipo === "grupo" && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setGrupoAbierto(null)} />
+          <div className="fixed top-0 bottom-0 left-0 z-50 w-[300px] bg-p-profundo px-4 pt-[26px] text-white shadow-2xl lg:left-[184px]">
+            <p className="titulo-p mb-4 px-3 text-[13px] font-semibold tracking-[0.04em] uppercase">{grupoMenu.nombre}</p>
+            {grupoMenu.opciones.filter(puede).map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => ir(o.id)}
+                className={cn(
+                  "mb-1 flex h-[46px] w-full cursor-pointer items-center rounded-[5px] border-2 px-3 text-left text-[16px]",
+                  seccion === o.id ? "border-white" : "border-transparent hover:border-white/40",
+                )}
+              >
+                {o.nombre}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Barra superior */}
+        <header className="sticky top-0 z-30 flex h-[58px] shrink-0 items-center gap-4 bg-p-profundo px-4 text-white sm:px-5">
+          <button type="button" onClick={() => setMenuMovil(true)} aria-label="Abrir menú del panel" className="flex size-9 cursor-pointer items-center justify-center rounded-[5px] hover:bg-white/10 lg:hidden">
+            <Menu className="size-6" />
+          </button>
+          <p className="min-w-0 truncate text-[14px]">
+            {nombreSeccion} <span className="mx-1 opacity-70">·</span> <span className="titulo-p font-semibold">{brand.name}</span>
+          </p>
+          <div className="ml-auto flex items-center gap-5">
+            <Reloj />
             <button
               type="button"
               onClick={() => {
-                setSeccion("pedidos");
+                if (aviso) ir("pedidos");
                 setAviso(null);
               }}
-              className="cursor-pointer rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-plum"
+              aria-label={aviso ? "Hay un pedido nuevo" : "Avisos"}
+              title={aviso ? `Pedido nuevo #${String(aviso.numero).padStart(4, "0")} de ${aviso.nombre}` : "Sin avisos nuevos"}
+              className="relative cursor-pointer"
             >
+              <Bell className={cn("size-[22px]", aviso && "animate-bounce")} strokeWidth={1.8} />
+              {aviso && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-[#f28c1b]" />}
+            </button>
+            <p className="hidden text-[14px] sm:block">
+              {perfil.nombre || session.user.email} <span className="opacity-70">·</span> {esAdmin ? "Administrador" : "Vendedor"}
+            </p>
+            <button type="button" onClick={salir} className="titulo-p h-[33px] cursor-pointer rounded-[3px] bg-white px-3 text-[13px] font-semibold text-p-primario hover:bg-p-suave">
+              Salir
+            </button>
+          </div>
+        </header>
+
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6">
+        {aviso && (
+          <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-[5px] bg-p-acento px-4 py-3 text-white shadow">
+            <BellRing className="size-5" />
+            <p className="titulo-p flex-1 font-semibold">¡Pedido nuevo #{String(aviso.numero).padStart(4, "0")} de {aviso.nombre}!</p>
+            <button type="button" onClick={() => { ir("pedidos"); setAviso(null); }} className="titulo-p h-8 cursor-pointer rounded-[3px] bg-white px-3 text-[13px] font-semibold text-p-acento">
               Ver pedidos
             </button>
             <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso" className="cursor-pointer">
@@ -318,9 +351,9 @@ export function AdminApp() {
           <button
             type="button"
             onClick={() => void Notification.requestPermission()}
-            className="mb-5 flex w-full cursor-pointer items-center gap-2 rounded-[14px] bg-mint px-4 py-3 text-left text-[13px] font-semibold text-teal"
+            className="mb-4 flex w-full cursor-pointer items-center gap-2 rounded-[5px] border border-p-borde bg-white px-4 py-2.5 text-left text-[13px] text-p-texto"
           >
-            <BellRing className="size-4" />
+            <BellRing className="size-4 text-p-primario" />
             Activar notificaciones del navegador para enterarte de pedidos nuevos aunque estés en otra pestaña
           </button>
         )}
@@ -349,9 +382,25 @@ export function AdminApp() {
             {seccion === "ajustes" && <AjustesPanel />}
           </>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
+}
+
+/** Hora de Colombia en la barra superior (como «8:31 p.m.» en el escritorio). */
+function Reloj() {
+  const [hora, setHora] = useState("");
+  useEffect(() => {
+    const poner = () => setHora(new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" }).format(new Date()));
+    const id = window.setInterval(poner, 30000);
+    const primera = window.setTimeout(poner, 0);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(primera);
+    };
+  }, []);
+  return <span className="titulo-p hidden text-[14px] font-semibold md:inline">{hora}</span>;
 }
 
 /** Dos tonos cortos para avisar de un pedido nuevo. */

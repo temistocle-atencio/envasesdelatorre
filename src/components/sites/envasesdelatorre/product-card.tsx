@@ -31,7 +31,7 @@ function Presentacion({ p }: { p: Producto }) {
 }
 
 function Foto({ p, tono, sizes, iconClass }: { p: Producto; tono: "plum" | "teal"; sizes: string; iconClass: string }) {
-  const foto = urlFoto(p.imagen);
+  const foto = urlFoto(p.imagen, p.imagen_url);
   return (
     <div
       className={cn(

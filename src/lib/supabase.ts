@@ -11,7 +11,9 @@ export const supabase = createClient(url, key, {
 
 export const FOTOS_BUCKET = "productos";
 
-export function urlFoto(ruta: string | null | undefined) {
-  if (!ruta) return null;
+/** Foto del producto: la subida al almacenamiento o, si no hay, la dirección de internet que se pegó. */
+export function urlFoto(ruta: string | null | undefined, direccion?: string | null) {
+  if (!ruta) return direccion && /^https?:\/\//.test(direccion) ? direccion : null;
+  if (/^https?:\/\//.test(ruta)) return ruta;
   return supabase.storage.from(FOTOS_BUCKET).getPublicUrl(ruta).data.publicUrl;
 }
